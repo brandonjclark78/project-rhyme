@@ -149,6 +149,16 @@ AI replayed the original 1,000-match calculation byte for byte, then checked all
 
 Keep 1,000 for reproduction. Treat 100 as an exploratory candidate until tested on fresh data.
 
+## Fifty companies on different dates · Frozen comparison
+
+[Holdout report](docs/holdout.md) · [Weekly results](results/holdout-weekly.csv)
+
+We kept 100 and 1,000 matches fixed and used 50 companies outside the previous pilots. Across 126 eligible weeks in 2009–2011, the average five-session gaps were +0.206 and +0.129 percentage points. Reversal led at +0.856. The 100-match advantage over 1,000 was small, varied by year and was sensitive to the company list. Keep 1,000 for reproduction.
+
+Two input checks stopped before encoding. After separating zero volume from missing prices, we retained the full calendar and skipped invalid charts. One further week lacked outcome prices. The report records every excluded date and the limitations of a survivor sample.
+
+AI assisted with input checks, implementation and a second search from saved vectors. The first verification exposed differences between CPU math kernels. The same stored vectors produced 301 changed estimates but the same overall ordering. All 11 tests passed. The 10 parallel jobs encoded 47,393 charts in 3,335 summed worker seconds, excluding setup and scoring. No paid services or author contact. Human time and savings remain unmeasured.
+
 ## How to record future work
 
 For each significant decision or experiment, record the date, question, paper reference, code version, inputs, expected result, actual result and evidence someone else can check. Note who checked it, what AI contributed, any mistakes or corrections, remaining uncertainty and the next decision.

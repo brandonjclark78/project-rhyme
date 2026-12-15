@@ -29,3 +29,4 @@ I want to see whether a computer with that kind of visual memory can pick up use
 - [Research charter](PROJECT_CHARTER.md) — What I'm testing and how I'll judge the evidence.
 - [Roadmap](ROADMAP.md) — How I'll reproduce the study in three phases.
 - [Research journal](RESEARCH_LOG.md) — What I learn, what AI gets wrong and what the work costs.
+- [50-company experiment](docs/holdout.md) — How well did visual search work on different companies and dates?
