@@ -41,7 +41,13 @@ def prepare():
     days = xc.get_calendar("XNYS", start="1992-09-01", end="2001-01-31").sessions_in_range(
         "1992-10-01", "2000-12-31").tz_localize(None)
     samples = list(split_dates(days))
-    records = {t: [] for t in samples}
+    # If the target is unusable, choose the closest eligible date in its
+    # quarter by coverage alone. Prefer the earlier date for equal distances.
+    options = {t: sorted((i for i in range(max(38, t-40), min(t+41, len(days)-5))
+                         if days[i].to_period("Q")==days[t].to_period("Q")
+                         and days[i+5].year==days[t].year),
+                        key=lambda i: (abs(i-t), i)) for t in samples}
+    tables, masks = {}, {}
     coverage = []
     with ZipFile(archive) as z:
         for name in SYMBOLS:
@@ -64,14 +70,25 @@ def prepare():
             valid = (valid_bar.rolling(20).sum().eq(20)
                      & positive_close.rolling(39).sum().eq(39)
                      & positive_close.rolling(6).sum().shift(-5).eq(6))
-            count = 0
-            for t in samples:
-                if valid.iloc[t]:
-                    rows = f.iloc[t-38:t+1].to_records(index=False)
-                    records[t].append((name, f.close.iloc[t+5]/f.close.iloc[t]-1, rows))
-                    count += 1
-            coverage.append((name, count, int(valid[days.year>=1993].sum()),
-                             hashlib.sha256(f.to_numpy().tobytes()).hexdigest()))
+            tables[name] = f
+            masks[name] = valid.to_numpy()
+    counts = np.stack(list(masks.values())).sum(axis=0)
+    selected = []
+    for t in samples:
+        i = next((i for i in options[t] if counts[i] >= 10), None)
+        if i is None:
+            raise ValueError(f"No viable date near {days[t]}: maximum {counts[options[t]].max()}")
+        print("COVER", days[t].date(), int(counts[t]), "used", days[i].date(), int(counts[i]), flush=True)
+        selected.append(i)
+    records = {i: [] for i in selected}
+    for name, f in tables.items():
+        valid = masks[name]
+        for t in selected:
+            if valid[t]:
+                rows = f.iloc[t-38:t+1].to_records(index=False)
+                records[t].append((name, f.close.iloc[t+5]/f.close.iloc[t]-1, rows))
+        coverage.append((name, int(valid[selected].sum()), int(valid[days.year>=1993].sum()),
+                         hashlib.sha256(f.to_numpy().tobytes()).hexdigest()))
     pd.DataFrame(coverage, columns=["symbol","quarterly_rows","daily_rows","sha256"]).to_csv(
         OUT/"coverage.csv", index=False)
     images, metadata = [], []
@@ -178,3 +195,4 @@ def train():
 if __name__ == "__main__":
     prepare()
     train()
+
