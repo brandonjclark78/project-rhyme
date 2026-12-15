@@ -125,7 +125,18 @@ def batches(indices, seed):
     return np.array_split(shuffled, math.ceil(len(shuffled)/BATCH))
 
 
-def train():
+def training_labels(df, shuffle_seed=None):
+    labels = df["rank"].to_numpy(copy=True)
+    if shuffle_seed is not None:
+        rng = np.random.default_rng(shuffle_seed)
+        for ids in df.groupby("date", sort=True).indices.values():
+            if (df.end.iloc[ids] < "2000-01-01").all():
+                labels[ids] = rng.permutation(labels[ids])
+    return labels
+
+
+def train(out=OUT, shuffle_seed=None):
+    out.mkdir(parents=True, exist_ok=True)
     import torch
     from transformers import AutoImageProcessor, AutoModel
     torch.manual_seed(SEED)
@@ -142,7 +153,10 @@ def train():
     grouped = batches(train_ids, SEED)
     assert all(df.date.iloc[b].nunique()>1 for b in grouped)
     assert np.array_equal(np.sort(np.concatenate(grouped)),train_ids)
-    y = torch.tensor(df["rank"].to_numpy(), dtype=torch.float32, device=device)
+    labels = training_labels(df, shuffle_seed)
+    np.testing.assert_array_equal(labels[val_ids], df["rank"].to_numpy()[val_ids])
+    np.save(out/"labels.npy", labels)
+    y = torch.tensor(labels, dtype=torch.float32, device=device)
     optim = torch.optim.AdamW(model.parameters(), lr=PEAK_LR, weight_decay=0.01)
     assert all(p.requires_grad for p in model.parameters())
     steps = len(grouped)
@@ -160,7 +174,7 @@ def train():
         original = y[val_ids]
         loss = float(alignment(z, original))
         assert math.isfinite(loss)
-        np.save(OUT/(label+".npy"), z.cpu().numpy())
+        np.save(out/(label+".npy"), z.cpu().numpy())
         print("VALIDATION", label, loss, flush=True)
         return loss
 
@@ -182,14 +196,14 @@ def train():
             print("TRAIN", log[-1], flush=True)
     elapsed = perf_counter()-start
     assert not torch.equal(ref, next(model.parameters()))
-    pd.DataFrame(log, columns=["step","batch","lr","loss","grad_norm"]).to_csv(OUT/"training.csv",index=False)
+    pd.DataFrame(log, columns=["step","batch","lr","loss","grad_norm"]).to_csv(out/"training.csv",index=False)
     after = validate("aligned")
-    results = dict(device=device, revision=REV, seed=SEED, train=len(train_ids), validation=len(val_ids),
+    results = dict(shuffle_seed=shuffle_seed, device=device, revision=REV, seed=SEED, train=len(train_ids), validation=len(val_ids),
                    steps=steps, parameters=sum(p.numel() for p in model.parameters()),
                    before=before, after=after, training_seconds=elapsed,
                    peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     print("SUMMARY", json.dumps(results), flush=True)
-    (OUT/"metrics.json").write_text(json.dumps(results, indent=2))
+    (out/"metrics.json").write_text(json.dumps(results, indent=2))
 
 
 if __name__ == "__main__":

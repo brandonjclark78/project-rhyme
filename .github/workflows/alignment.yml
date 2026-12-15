@@ -4,6 +4,8 @@ on:
     types: [opened, reopened, synchronize]
     paths:
       - experiments/alignment.py
+      - experiments/shuffle.py
+      - experiments/check_alignment.py
       - tests/test_alignment.py
       - .github/workflows/alignment.yml
 permissions:
@@ -21,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: refs/heads/${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
@@ -31,14 +33,15 @@ jobs:
           python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install transformers==4.57.3 numpy==2.2.6 pandas==2.3.3 pillow==11.3.0 exchange-calendars==4.13.4
       - run: python -m unittest discover -s tests -v
-      - run: python -u -m experiments.alignment
+      - run: python -u -m experiments.shuffle
       - uses: actions/upload-artifact@v4
         with:
           name: alignment-audit
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
           path: |
-            work/alignment/*.csv
-            work/alignment/metrics.json
-            work/alignment/original.npy
-            work/alignment/aligned.npy
+            work/alignment/**/*.csv
+            work/alignment/**/metrics.json
+            work/alignment/**/original.npy
+            work/alignment/**/aligned.npy
+            work/alignment/**/labels.npy
