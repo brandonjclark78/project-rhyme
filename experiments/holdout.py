@@ -9,7 +9,6 @@ import numpy as np
 import pandas as pd
 
 from experiments.deciles import REV, START, SYMBOLS as PRIOR, download, render, spread
-from experiments.neighbor_counts import estimates
 
 SYMBOLS = (
     "ABT ADBE ADI ADM ADP AEP AFL AXP BAX BDX BK BMY C CL CMCSA COP COST CVS "
@@ -31,7 +30,7 @@ def prepare():
     days = xc.get_calendar("XNYS", start="2007-12-01", end="2012-02-01").sessions_in_range(
         "2008-01-01", "2012-01-13").tz_localize(None)
     data = {"dates": days.to_numpy(dtype="datetime64[D]")}
-    problems = []
+    missing = set()
     with ZipFile(archive) as z:
         for symbol in SYMBOLS:
             paths = [p for p in z.namelist() if Path(p).name.lower() == f"{symbol.lower()}.us.txt"]
@@ -45,21 +44,22 @@ def prepare():
                 raise ValueError(f"Duplicate date: {symbol}")
             df.columns = df.columns.str.lower()
             df = df.reindex(days)[["open", "high", "low", "close", "volume"]].astype(float)
-            invalid = (~np.isfinite(df).all(axis=1) | (df.drop(columns="volume") <= 0).any(axis=1)
-                       | (df.volume < 0) | (df.high < df[["close", "open"]].max(axis=1))
-                       | (df.low > df[["close", "open"]].min(axis=1)))
-            zero = df.volume == 0
-            if zero.any():
-                print("ZERO VOLUME", symbol, int(zero.sum()), df[zero].head(3).to_string())
-            if invalid.any() or (df.volume.rolling(20).max() == 0).any():
-                print("INVALID", symbol, int(invalid.sum()), df[invalid].head(5).to_string())
-                problems.append(symbol)
+            absent = df.isna().all(axis=1)
+            missing.update((symbol, str(d.date())) for d in df.index[absent])
+            present = df[~absent]
+            if (not np.isfinite(present.values).all() or (present.drop(columns="volume") <= 0).any().any()
+                    or (present.volume < 0).any() or (present.high < present[["close","open"]].max(axis=1)).any()
+                    or (present.low > present[["close","open"]].min(axis=1)).any()):
+                raise ValueError(f"Invalid nonempty records for {symbol}")
+            if (df.volume == 0).any():
+                print("ZERO", symbol, df.index[df.volume == 0].strftime("%Y-%m-%d").tolist())
             # Archive already adjusts all price fields. No second adjustment.
             df["adj_close"] = df.close
             data[symbol] = df.to_records(index=False)
             print("INPUT", symbol, hashlib.sha256(data[symbol].tobytes()).hexdigest())
-    if problems:
-        raise ValueError(f"Review data before encoding: {problems}")
+    expected = {(s,"2010-11-19") for s in ("CL","COP","CVS")} | {("SCHW","2011-02-17")}
+    if missing != expected:
+        raise ValueError(f"Changed archive coverage: {missing}")
     print("PANEL", len(days), days[0], days[-1], "stocks", len(SYMBOLS))
     np.savez(PANEL, **data)
 
@@ -71,6 +71,13 @@ def query_rows(dates):
                          & (days[:-1].year <= 2011))
     assert len(idx) >= 150 and idx[-1]+5 < len(days)
     return idx
+
+
+def valid_charts(bars):
+    """A complete price history for MA20 and positive volume on all displayed bars."""
+    prices = np.isfinite(bars["close"])
+    return (np.lib.stride_tricks.sliding_window_view(prices, 39).all(axis=1)
+            & np.lib.stride_tricks.sliding_window_view(bars["volume"] > 0, 20).all(axis=1)[19:])
 
 
 def encode_shard(shard):
@@ -86,16 +93,37 @@ def encode_shard(shard):
             start = time.perf_counter()
             bars = panel[symbol]
             parts = []
-            for first in range(START, last+1, 16):
-                images = [render(bars[i-38:i+1]) for i in range(first, min(first+16, last+1))]
+            ok = valid_charts(bars)[:last-START+1]
+            ends = np.flatnonzero(ok) + START
+            for first in range(0, len(ends), 16):
+                images = [render(bars[i-38:i+1]) for i in ends[first:first+16]]
                 x = processor(images=images, do_resize=False, do_center_crop=False,
                               return_tensors="pt").to(device)
                 cls = model(**x).last_hidden_state[:, 0, :]
                 parts.append(torch.nn.functional.normalize(cls, dim=1).cpu().numpy())
-            z = np.concatenate(parts)
-            print("ENCODE", symbol, z.shape, device, round(time.perf_counter()-start, 2), flush=True)
+            z = np.full((len(ok),384), np.nan, dtype=np.float32)
+            z[ok] = np.concatenate(parts)
+            print("ENCODE", symbol, len(ends), device, round(time.perf_counter()-start, 2), flush=True)
             np.save(PANEL.with_name(symbol + ".npy"), z, allow_pickle=False)
 
+
+
+def forecasts(bank, prices):
+    """Discard unusable candidates without compressing the session calendar."""
+    assert len(bank) == len(prices)-START and np.isfinite(bank[-1]).all()
+    complete = np.lib.stride_tricks.sliding_window_view(
+        np.isfinite(prices[START:]), 6, axis=0).all(axis=-1)
+    valid = np.isfinite(bank[:-5, :, 0]) & complete
+    if valid.sum() < max(COUNTS):
+        raise ValueError("Insufficient history")
+    scores = bank[-1] @ bank[:-5][valid].T
+    order = np.argsort(-scores, axis=1, kind="stable")[:, :max(COUNTS)]
+    days, names = np.nonzero(valid)
+    ends = days[order] + START
+    firms = names[order]
+    assert np.all(ends + 5 < len(prices))
+    changes = prices[ends+5, firms]/prices[ends, firms]-1
+    return {k: changes[:, :k].mean(axis=1) for k in COUNTS}
 
 
 def evaluate():
@@ -106,14 +134,23 @@ def evaluate():
     vectors = np.stack([np.load(PANEL.with_name(s+".npy"), allow_pickle=False)
                         for s in SYMBOLS], axis=1)
     assert vectors.shape == (qs[-1]-START+1, len(SYMBOLS), 384)
-    np.testing.assert_allclose(np.linalg.norm(vectors, axis=2), 1., atol=1e-5)
+    with np.load(PANEL, allow_pickle=False) as panel:
+        valid = np.column_stack([valid_charts(panel[s]) for s in SYMBOLS])[:len(vectors)]
+    np.testing.assert_array_equal(np.isfinite(vectors).all(axis=2), valid)
+    np.testing.assert_allclose(np.linalg.norm(vectors[valid], axis=1), 1., atol=1e-5)
+    print("EXCLUDED query charts", dates[qs[~valid[qs-START].all(axis=1)]])
+    qs = qs[valid[qs-START].all(axis=1)]
+    print("VALID charts", int(valid.sum()), "weeks", len(qs))
     print("SHAPE", vectors.shape, "overlaps", int((np.diff(qs)<5).sum()))
     weekly, audit = [], []
     for t in qs:
-        vision = estimates(vectors[:t-START+1], prices[:t+1], counts=COUNTS)
+        vision = forecasts(vectors[:t-START+1], prices[:t+1])
         scores = {"k100": vision[100], "k1000": vision[1000],
                   "reversal": 1-prices[t]/prices[t-5]}
         actual = prices[t+5]/prices[t]-1
+        if not np.isfinite(actual).all():
+            print("EXCLUDED unscorable outcome", dates[t])
+            continue
         row = {"date":str(dates[t]), "end":str(dates[t+5])}
         for key, forecast in scores.items():
             gap, hi, lo = spread(forecast, actual, size=5)
