@@ -79,6 +79,9 @@ def prepare(monthly=False):
     selected = []
     for t in samples:
         i = next((i for i in options[t] if counts[i] >= 10), None)
+        if i is None and monthly and days[t].to_period("M") == pd.Period("1999-12", freq="M"):
+            print("SKIP 1999-12, maximum eligible", int(counts[options[t]].max()), flush=True)
+            continue
         if i is None:
             raise ValueError(f"No viable date near {days[t]}: maximum {counts[options[t]].max()}")
         print("COVER", days[t].date(), int(counts[t]), "used", days[i].date(), int(counts[i]), flush=True)

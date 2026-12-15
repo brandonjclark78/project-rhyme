@@ -58,8 +58,10 @@ def audit_months(df):
     # Fingerprint of PR 14's sample.csv after parsing and rounding float fields.
     dates = pd.to_datetime(df.date)
     months = dates[dates.dt.year < 2000].drop_duplicates().dt.to_period("M")
-    if list(months) != list(pd.period_range("1993-01", "1999-12", freq="M")):
-        raise ValueError("Expected exactly one date per training month")
+    # The archive had at most one eligible stock on any December 1999 date.
+    expected = list(pd.period_range("1993-01", "1999-11", freq="M"))
+    if list(months) not in (expected, expected + [pd.Period("1999-12", freq="M")]):
+        raise ValueError("Only December 1999 may be missing from monthly training")
     prior = df[dates.dt.month.isin([2, 5, 8, 11]) | (dates.dt.year == 2000)]
     digest = hashlib.sha256(prior.to_csv(index=False, float_format="%.10f").encode())
     if digest.hexdigest() != "5243e76d684a7dd563a7e5c477a48a13eda5cb2d543950fcd39960cbc028c389":
