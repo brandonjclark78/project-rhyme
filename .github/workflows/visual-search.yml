@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   cpu:
-    if: github.event.repository.private == false
+    if: github.event.repository.private == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -18,10 +18,11 @@ jobs:
       HF_HUB_DISABLE_XET: "1"
       OMP_NUM_THREADS: "2"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
+          ref: refs/heads/${{ github.head_ref }}
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install CPU runtime
