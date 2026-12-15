@@ -19,3 +19,13 @@ I'm not a quantitative analyst. I'm an enterprise architect with a healthy curio
 ## The research
 
 Inspired by [*When Price Charts Rhyme*](https://arxiv.org/abs/2611.23723), this project explores whether we can independently reproduce, challenge and improve upon the paper’s findings using publicly available data and affordable cloud computing.
+
+## What makes this interesting?
+
+What if you could remember every stock chart you'd ever seen and exactly what happened afterward? Would that make you any better at predicting what happens next?
+
+I want to see whether a computer with that kind of visual memory can pick up useful patterns. I'm also curious how far modern AI can help someone outside quantitative finance contribute to the field.
+
+- [Research charter](PROJECT_CHARTER.md) — What I'm testing and how I'll judge the evidence.
+- [Roadmap](ROADMAP.md) — How I'll reproduce the study in three phases.
+- [Research journal](RESEARCH_LOG.md) — What I learn, what AI gets wrong and what the work costs.
