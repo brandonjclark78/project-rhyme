@@ -42,7 +42,7 @@ For each phase, save the configuration, data source, code version, tests, estima
 
 Record unexpected results as they happen. For a promising lead, explain why it matters, propose the smallest useful test and estimate its cost. Bring it to Brandon for a decision before expanding the scope. Keep the original test intact.
 
-**Correction from the paper review.** I initially described a search using the underlying numbers as an independent addition. [Appendix B.6 and Table B.5](https://arxiv.org/abs/2611.23723v1) already compare raw numbers, text and images. Include that comparison in Phase 3. The authors report equal-weighted Sharpe ratios of 2.47 for raw numbers and 2.81 for pretrained DINO. Those figures alone do not establish that the difference is reliable. Table C.4 also compares retrieval with direct prediction using the same image features.
+**Correction from the paper review.** My AI assistant initially described a search using the underlying numbers as an independent addition. [Appendix B.6 and Table B.5](https://arxiv.org/abs/2611.23723v1) already compare raw numbers, text and images. Include that comparison in Phase 3. The authors report equal-weighted Sharpe ratios of 2.47 for raw numbers and 2.81 for pretrained DINO. Those figures alone do not establish that the difference is reliable. Table C.4 also compares retrieval with direct prediction using the same image features.
 
 Reserve the independent follow-up for a distinct question. One candidate is whether the advantage over raw numbers persists in each time period when both methods get the same historical information and the same time to act. Agree on the design before running it.
 
