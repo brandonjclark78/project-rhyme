@@ -35,6 +35,32 @@ Can a free hosted CPU run the pretrained model and return dated matches? **Yes, 
 
 AI wrote the notebook and workflow, diagnosed checkout and checked the arithmetic. Human review time and time saved are unmeasured. $0 spent on the standard public runner. No outreach.
 
+## Weekly visual check · December 14, 2026
+
+[CPU run and audit rows](https://github.com/brandonjclark78/project-rhyme/actions/runs/49434405231) · [Notebook as tested](https://github.com/brandonjclark78/project-rhyme/blob/b33153e730f0e212cc96a475a8712b85c5a632e1d54cb8743d4d1c7acc9f54dd/notebooks/01_visual_search.ipynb)
+
+Does picking ten look-alikes beat averaging all known five-session changes? For this single Google stock history, the simpler average did better. The workflow used the same sample and frozen model as the first example. Rendering and encoding took 72.1 seconds, excluding setup. The rules are recorded before the weekly code in the notebook.
+
+| Measure | Ten closest charts | All eligible charts |
+| --- | ---: | ---: |
+| Average absolute error in percentage points | 4.2856 | 3.8088 |
+| Correct direction | 101 of 185 | 106 of 185 |
+| Smaller absolute error | 76 of 185 | 109 of 185 |
+
+The queries span March 18, 2005 to September 26, 2008. Each has at least 100 eligible charts. The October 3 demo query was excluded. A separate calculation grouped dates by ISO week and recomputed outcomes from the logged row indices. It confirmed eligibility, both error averages, direction counts and overlap counts. It did not independently recreate the embeddings.
+
+### Why the number of matches may be misleading
+
+All 185 queries returned at least two charts sharing a displayed day. On its own, that's unsurprising. Even ten random distinct dates would give about 177 queries with such overlap. A stronger clue emerged after looking at the results. **175 searches included consecutive end dates**, compared with about 37 expected from uniform random selection. Two consecutive charts share 19 displayed days and four of their five outcome days.
+
+To check the counts, sort each AUDIT row's ten indices and take the smallest gap. For a gap of at most g rows and n eligible dates, the random probability is 1 − C(n − 9g, 10) / C(n, 10), with impossible combinations counted as zero. C counts unordered choices. Sum over the queries using n = query row − 42 and g = 1 or 19. This is a descriptive comparison added after the run. It does not explain the error gap.
+
+Thirty-one adjacent pairs of weekly targets share observations. These are dependent observations from one stock. The paper tests relative rankings across companies. This check cannot establish whether the paper's main result holds.
+
+Possible follow-up for review: keep the original search untouched and compare it against a second search that requires distinct five-session outcome windows. No change to the study design has been adopted.
+
+AI assisted with implementation, workflow execution and arithmetic checks. No human time or savings estimate recorded. $0 spent. No outreach.
+
 ## How to record future work
 
 For each significant decision or experiment, record the date, question, paper reference, code version, inputs, expected result, actual result and evidence someone else can check. Note who checked it, what AI contributed, any mistakes or corrections, remaining uncertainty and the next decision.
