@@ -81,4 +81,4 @@ python -m experiments.alignment
 python -m experiments.check_alignment
 ```
 
-The benchmark saves the inputs needed to audit the validation calculation under `work/alignment/`. It does not retain deployable model weights. The cloud job keeps its audit files for one day. The small tables in Git record the run after the temporary files expire. Training can vary by processor and numerical library.
+The benchmark saves the inputs needed to audit the validation calculation under `work/alignment/`. It does not retain deployable model weights. The original job kept audit files for one day. The [shuffled-return follow-up](shuffle.md) keeps them for seven days. The small tables in Git record the run after the temporary files expire. Training can vary by processor and numerical library.
