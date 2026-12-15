@@ -86,6 +86,36 @@ Keep the original rule for reproduction. Consider testing five-session spacing o
 
 Brandon approved the follow-up. AI implemented and checked it. The CPU runner rendered and encoded the charts in 69.86 seconds, excluding setup. Human hours and savings unmeasured. $0 spent. No outreach.
 
+## First four-stock ranking · 2012 pilot
+
+[Notebook](notebooks/02_cross_section.ipynb) · [52 weekly observations](results/four-stock-2012.csv) · [Hosted run](https://github.com/brandonjclark78/project-rhyme/actions/runs/49459829591)
+
+The highest-ranked stock beat the lowest-ranked stock in **34 of 52 weeks**. The gap averaged **0.936 percentage points** over the next five observed sessions. That is a relative difference between two stocks. Neither the sign of the top stock's return nor the profit from a trade follows from this number.
+
+| Ranking rule | Mean gap (pp) | Median gap (pp) | Positive weeks | Mean rank correlation |
+| --- | ---: | ---: | ---: | ---: |
+| DINOv2-S visual matches | +0.936 | +0.800 | 34 | +0.154 |
+| Rank the prior five sessions' losers first | −0.063 | +0.248 | 28 | +0.019 |
+
+The visual rule beat the reversal rule in 27 weeks, lost in 24 and tied once. The average paired advantage was 0.999 percentage points. Dropping the single best week for vision left a mean visual gap of 0.762 points.
+
+### What we ran
+
+We used the [Bokeh stock sample](https://docs.bokeh.org/en/3.10.2/docs/reference/sampledata.html#stocks), package 2026.3, covering Apple, Google, IBM and Microsoft from July 2010 through January 15, 2013. Four aligned histories had 640 observations each. The last few rows cover the year-end outcome. The input hash printed by the notebook was `6a68b63f13a16b2d490c4397a581cba69dbdf23cc2d7500ac1fe9494497d09cb`.
+
+The frozen encoder produced 2,364 vectors in 186.39 CPU-runner seconds including chart rendering. Each week in 2012 we searched all four stocks together, admitted only charts whose outcomes were known and averaged the closest 1,000 outcomes. About 74.4% of matches came from another company. No spacing filter was applied.
+
+### Checks after seeing the results
+
+A separate calculation used the logged scores and outcomes to reconstruct the rankings, gaps, correlations and matched differences. When one outcome ended on the next query date, its return also matched the negative of the next reversal score. This checks the arithmetic, not independent data or model replication. In the CSV all returns are decimals. For each rule subtract the actual return of the lowest-scored name from that of the highest, then multiply by 100 for percentage points.
+
+- **Company sensitivity.** Excluding each company from final scoring one at a time gave mean visual gaps of 1.016 (Apple excluded), 0.780 (Google), 0.930 (IBM) and 0.197 points (Microsoft). The original four-stock search library stayed fixed. Microsoft was ranked last 19 times.
+- **Time sensitivity.** Nine adjacent pairs of target windows overlapped. We resampled the 52 paired weekly gaps in 13 circular blocks of four weeks per draw, 10,000 draws with NumPy default_rng(42). The middle 95% of visual mean gaps ranged from +0.128 to +1.890 points. For the advantage over reversal it ranged from −0.050 to +2.042. This exploratory range includes zero and does not establish a reliable advantage over reversal.
+
+Four surviving companies, one year and a small library cannot reproduce the paper's broad stock rankings. We used adjusted closes, observed sessions and an approximate renderer. We did not form deciles, estimate trading costs or annualize. The next useful test is a broader universe and separate dates with the rules held fixed.
+
+AI wrote and checked the pilot. Human effort and savings are unmeasured. $0 spent on the standard public runner. No outreach.
+
 ## How to record future work
 
 For each significant decision or experiment, record the date, question, paper reference, code version, inputs, expected result, actual result and evidence someone else can check. Note who checked it, what AI contributed, any mistakes or corrections, remaining uncertainty and the next decision.
