@@ -31,6 +31,7 @@ def prepare():
     days = xc.get_calendar("XNYS", start="2007-12-01", end="2012-02-01").sessions_in_range(
         "2008-01-01", "2012-01-13").tz_localize(None)
     data = {"dates": days.to_numpy(dtype="datetime64[D]")}
+    problems = []
     with ZipFile(archive) as z:
         for symbol in SYMBOLS:
             paths = [p for p in z.namelist() if Path(p).name.lower() == f"{symbol.lower()}.us.txt"]
@@ -44,15 +45,21 @@ def prepare():
                 raise ValueError(f"Duplicate date: {symbol}")
             df.columns = df.columns.str.lower()
             df = df.reindex(days)[["open", "high", "low", "close", "volume"]].astype(float)
-            if not np.isfinite(df.values).all() or (df <= 0).any().any():
-                raise ValueError(f"{symbol}: missing or nonpositive bar, check {df[df.isna().any(axis=1)].index[:5]}")
-            if ((df.high < df[["close", "open"]].max(axis=1)) |
-                    (df.low > df[["close", "open"]].min(axis=1))).any():
-                raise ValueError(f"{symbol}: inconsistent high or low")
+            invalid = (~np.isfinite(df).all(axis=1) | (df.drop(columns="volume") <= 0).any(axis=1)
+                       | (df.volume < 0) | (df.high < df[["close", "open"]].max(axis=1))
+                       | (df.low > df[["close", "open"]].min(axis=1)))
+            zero = df.volume == 0
+            if zero.any():
+                print("ZERO VOLUME", symbol, int(zero.sum()), df[zero].head(3).to_string())
+            if invalid.any() or (df.volume.rolling(20).max() == 0).any():
+                print("INVALID", symbol, int(invalid.sum()), df[invalid].head(5).to_string())
+                problems.append(symbol)
             # Archive already adjusts all price fields. No second adjustment.
             df["adj_close"] = df.close
             data[symbol] = df.to_records(index=False)
             print("INPUT", symbol, hashlib.sha256(data[symbol].tobytes()).hexdigest())
+    if problems:
+        raise ValueError(f"Review data before encoding: {problems}")
     print("PANEL", len(days), days[0], days[-1], "stocks", len(SYMBOLS))
     np.savez(PANEL, **data)
 
