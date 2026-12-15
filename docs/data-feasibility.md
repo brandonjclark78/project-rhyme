@@ -41,8 +41,39 @@ These are the authors' published values. We have no experimental results yet. Fo
 | Table 3 · fine-tuned model, 85% spread, 6.37 Sharpe | Train on 1993–1999, validate on 2000 and freeze before evaluation | Missing training history or settings |
 | Table 4 · top 57%, bottom −28% | Reconcile each side with Appendix D.3 before comparing the spread | Unknown differences in return definitions or sample |
 
+## A stronger free test from the paper itself
+
+Appendix B.2, Table B.1 tests the pretrained model with only the preceding eight years available for retrieval. At 1,000 matches, the authors report a 22% annualized gross spread and a Sharpe ratio of 2.48 for 2001–2025. Their expanding library produces 26% and 2.81.
+
+**Proposed test, pending approval.** Start with 1998 data and reserve 1998 for chart warm-up and calendar checks. Use full rolling eight-year histories for weekly queries in 2007–2025, including the entire 2018–2025 subperiod. Train nothing. Require that every historical outcome was known on the query date. Validate a small batch first. For the full run, report the shorter period separately. The published figures cover different dates and cannot serve as pass thresholds. Ask for a same-period breakdown if possible.
+
+This preserves a published search rule without inventing a replacement for 1993–1997. It does not recreate the original expanding library, training period or stock selection. A limited demonstration cannot establish the full portfolio results.
+
+### What the free cloud option buys us
+
+[QuantConnect's US Equities feed](https://www.quantconnect.com/data/algoseek-us-equities) includes delisted names from January 1998. Its [daily universe](https://www.quantconnect.com/data/quantconnect-us-coarse-universe-constituents) helps avoid starting with today's survivors. [Free accounts](https://www.quantconnect.com/docs/v2/cloud-platform/organizations/tier-features) include a research node. Its [fundamental data documentation](https://www.quantconnect.com/docs/v2/writing-algorithms/datasets/morningstar/us-fundamental-data) warns that reference and classification fields can reflect current values on historical dates. Verify the original eligibility filters independently.
+
+- Confirm a free notebook can load the exact DINOv2-S weights and process one batch under the platform rules. Measure memory, time and matches per second before estimating scale. No runtime test has been performed.
+- Check one split, dividend, ticker change, delisting and holiday week against the documented behavior. Compare counts by year. A delisted name alone does not establish correct final returns.
+- Keep platform data on the platform. The [terms](https://www.quantconnect.com/terms) allow source code and qualifying backtest summaries to leave, with restrictions. Do not move bars, reconstructed charts or embeddings into Colab or GitHub. Use synthetic or independently cleared examples for the public demonstration.
+
+### Other options and the cost decision
+
+| Source | Evidence | Implication |
+| --- | --- | --- |
+| [Morningstar CRSP](https://indexes.morningstar.com/research-data-products/crsp-us-stock-databases) | Subscription inquiry, no published individual price found. An [older CRSP sample guide](https://www.crsp.org/wp-content/uploads/2023/09/CRSP_Sample_Data_and_Software_Guide.pdf) mentions samples by request. | Ask about availability of a one-time research extract or sample and permitted outputs. No assumption of free access. A licensed collaborator running our code remains a separate possibility. |
+| [Norgate US Platinum](https://norgatedata.com/stockmarketpackages.php) | Back to 1990 with delisted securities, $346.50 for six months. The [three-week trial](https://norgatedata.com/evaluating-norgate-data.php) includes only two years. | Calendar coverage looks promising. The paid option exceeds the whole budget and still differs from CRSP. |
+| [Sharadar Prices](https://sharadar.com/prices) | Listed and delisted securities from December 1997, $39 per month for full history. [Personal terms](https://sharadar.com/terms) restrict professional use, publication and retention. | No advantage on the missing early years. Clarify the public project and retention rights before considering payment. |
+| [EODHD](https://eodhd.com/financial-academy/financial-faq/historical-stock-prices-for-delisted-companies) | Vendor describes US delisted histories as mostly starting in January 2000. | Long histories of active stocks alone do not establish 1990s coverage for failed companies. |
+
 ## Next decision
 
-Start with a no-cost audit of the first public candidate. Record the file version, first and last dates, missing sessions, duplicates, price adjustments and evidence of delisted stocks. Mark unknowns explicitly. Keep the original method as the reference. Agree on any substitution and comparison thresholds before measuring performance.
+Keep the full CRSP reproduction as the target. Spend $0 now. Verify cloud feasibility before deciding whether to approve the shorter test. Preserve the public dataset option for the standalone demonstration.
 
-The most useful early question for the authors is whether they can share their selection rules, handling of delistings and annual counts after each filter. Those checks could help us locate differences without requesting raw licensed data. No outreach has been sent.
+Questions for the authors or a licensed collaborator, subject to Brandon's approval before contact:
+
+1. Can you share the CRSP release, security filters, treatment of delisting returns and annual counts after filtering?
+2. Could you report Table B.1's eight-year results for 2007–2025 on your original data, including the number of weeks?
+3. If licensing allows, could you run an independent script and share aggregate checks without transferring underlying records?
+
+No accounts, subscriptions or outreach were initiated. Pricing and access descriptions are a snapshot, not vendor quotes.
