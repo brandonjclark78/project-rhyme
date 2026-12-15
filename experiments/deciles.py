@@ -51,8 +51,10 @@ def prepare():
     with ZipFile(archive) as z:
         for symbol in SYMBOLS:
             paths = [p for p in z.namelist() if Path(p).name.lower() == f"{symbol.lower()}.us.txt"]
-            if len(paths) != 1 or z.getinfo(paths[0]).file_size > 20_000_000:
+            if not paths or any(z.getinfo(p).file_size > 20_000_000 for p in paths):
                 raise ValueError(f"Unexpected archive member for {symbol}: {paths}")
+            if len(paths) > 1 and len({hashlib.sha256(z.read(p)).digest() for p in paths}) != 1:
+                raise ValueError(f"Conflicting copies for {symbol}: {paths}")
             with z.open(paths[0]) as f:
                 df = pd.read_csv(f, parse_dates=["Date"], index_col="Date")
             if df.index.has_duplicates:
