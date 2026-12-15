@@ -38,7 +38,7 @@ python -m unittest discover -s tests -v
 python -m experiments.shuffle --monthly
 ```
 
-The public CPU run passed 14 tests and the NumPy audit of labels, starting vectors, schedule and validation losses. Training took about 74 minutes across four models. The two CSVs here preserve the hosted log's six decimal places. Weighting the date rows by 50, 50, 50 and 48 charts reproduces every overall metric within 0.000001. The local workspace went offline before a separate raw-vector replay. To repeat the check with the seven-day monthly-audit artifact extracted under `work/monthly`, run
+The public CPU run passed 14 tests and the NumPy audit of labels, starting vectors, schedule and validation losses. Training took about 74 minutes across four models. The two CSVs preserve nine decimal places from the artifact. Weighting the date rows by 50, 50, 50 and 48 charts reproduces every overall metric within 0.000001. A separate local replay verified the archive checksum, matched the original quarterly records and reproduced both tables from saved vectors. To repeat the check with the seven-day monthly-audit artifact extracted under `work/monthly`, run
 
 ```bash
 python -c 'from pathlib import Path; from experiments.shuffle import compare; compare(Path("work/monthly"))'
