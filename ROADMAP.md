@@ -1,6 +1,6 @@
 # Research plan and estimates
 
-The study has three reproduction phases. The feasibility review comes first. Independent experiments and publication follow the reproduction.
+The study has three reproduction phases. The feasibility review comes first. Independent experiments and publication follow the reproduction. Author outreach is on hold. First use the paper, public documentation and independent tests. Record unresolved questions and their effect. Brandon decides whether any remaining gap warrants contact.
 
 ## Effort and timing
 
@@ -24,6 +24,12 @@ Start a table with one row per result we want to check. Record the paper section
 
 Compare accessible data against the study's CRSP history, including delistings, corporate actions and the dates each stock was eligible. Compare hosted compute options and estimate storage, runtime and cost from a small trial. Draw the proposed architecture and record why each major tool was chosen. Flag any trade-off that changes the method or costs money before proceeding.
 
+### First independent check
+
+[Timing notebook](notebooks/00_timing_check.ipynb) · [Open in Colab](https://colab.research.google.com/github/brandonjclark78/project-rhyme/blob/main/notebooks/00_timing_check.ipynb) (main branch after merge)
+
+The default CPU check uses one historical sample and synthetic vectors. It verifies the five-session eligibility boundary, including a deliberately invalid perfect match, and checks that changing future prices leaves the result unchanged. The optional two-image model check is separate. Neither measures forecasting performance.
+
 ## The three phases
 
 1. **Establish the baseline.** Use the original pretrained DINOv2-S model with 20-day charts. Search a daily historical library each week. Test that every match's five-day outcome was known by the query date. Compare the published stock rankings and portfolio results where available. Label small demonstrations separately.
@@ -36,7 +42,9 @@ For each phase, save the configuration, data source, code version, tests, estima
 
 Record unexpected results as they happen. For a promising lead, explain why it matters, propose the smallest useful test and estimate its cost. Bring it to Brandon for a decision before expanding the scope. Keep the original test intact.
 
-After reproduction, compare chart images with a search using the underlying numbers. Hold the stocks, dates, available information, number of matches and scoring rules constant. Report this as an independent experiment.
+**Correction from the paper review.** I initially described a search using the underlying numbers as an independent addition. [Appendix B.6 and Table B.5](https://arxiv.org/abs/2611.23723v1) already compare raw numbers, text and images. Include that comparison in Phase 3. The authors report equal-weighted Sharpe ratios of 2.47 for raw numbers and 2.81 for pretrained DINO. Those figures alone do not establish that the difference is reliable. Table C.4 also compares retrieval with direct prediction using the same image features.
+
+Reserve the independent follow-up for a distinct question. One candidate is whether the advantage over raw numbers persists in each time period when both methods get the same historical information and the same time to act. Agree on the design before running it.
 
 ## Share the work
 
