@@ -32,7 +32,7 @@ Before running each test, I'll record what I'll measure, what would count as clo
 - Provide a small, free browser demo and detailed instructions for the full experiment. Identify any inputs that others may need permission to use.
 - Start with free resources. The total spending ceiling is **US$100**. Every expense needs my approval. At each cost decision, compare the free path, the paid path and what each means for the research.
 - Document the design, requirements, alternatives and important decisions in plain English. Bring substantial design or method changes to me before proceeding.
-- Keep a list of questions for the authors. Approach them after the feasibility review, or earlier if clarification could save time, preserve accuracy or avoid expense. I'll approve any contact.
+- Keep a list of questions for the authors. Work independently as far as possible. If a specific gap remains, document what we've tried and why the answer matters. Contact is on hold unless I explicitly approve it.
 - Work can proceed on branches. I'll review merges and decide which unexpected findings deserve separate experiments.
 
 [Research plan and estimates](ROADMAP.md) · [Research journal](RESEARCH_LOG.md)
