@@ -16,6 +16,12 @@ No experiments have been run for this entry. Planning time was not tracked. No p
 
 Next, audit the free candidate and look for a way to run the original method with licensed data. No substitution approved. No purchases or outreach. Human effort and time savings remain unmeasured.
 
+## Follow-up on access and cost · December 14, 2026
+
+The original review missed QuantConnect's free hosted history and the paper's own eight-year search in Appendix B.2. Together they suggest a better test than relying on a dataset ending in 2017. A proposed 2007–2025 run changes the dates and data source. It still requires approval, a model-loading test and confirmation of eligible stocks. The public demo needs separate data.
+
+No individual CRSP price verified. No vendor contacted or expenses incurred. No runtime, human effort or savings measurements yet.
+
 ## How to record future work
 
 For each significant decision or experiment, record the date, question, paper reference, code version, inputs, expected result, actual result and evidence someone else can check. Note who checked it, what AI contributed, any mistakes or corrections, remaining uncertainty and the next decision.
