@@ -4,10 +4,24 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from experiments.alignment import alignment, batches, ranks, split_dates
+from experiments.alignment import alignment, batches, ranks, split_dates, training_labels
 
 
 class DataChecks(unittest.TestCase):
+    def test_shuffle_within_training_dates(self):
+        df = pd.DataFrame(dict(date=np.repeat(["1998-02-17","1999-02-16","2000-02-15"], 8),
+                               rank=np.arange(24), end=np.repeat(["1998-02-24","1999-02-23","2000-02-22"], 8)))
+        original = training_labels(df)
+        changed = training_labels(df, 101)
+        np.testing.assert_array_equal(changed, training_labels(df, 101))
+        np.testing.assert_array_equal(original, np.arange(24))
+        for start in (0, 8):
+            part = slice(start, start+8)
+            np.testing.assert_array_equal(sorted(changed[part]), original[part])
+            self.assertFalse(np.array_equal(changed[part], original[part]))
+        np.testing.assert_array_equal(changed[16:], original[16:])
+        np.testing.assert_array_equal(df["rank"], original)
+
     def test_tied_ranks(self):
         np.testing.assert_allclose(ranks([4, 5, 5, 6]), [0, .5, .5, 1])
         with self.assertRaises(ValueError):

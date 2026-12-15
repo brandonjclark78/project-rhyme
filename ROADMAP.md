@@ -26,7 +26,7 @@ Compare accessible data against the study's CRSP history, including delistings, 
 
 ### Phase 2 feasibility
 
-[The first training benchmark](docs/alignment.md) ran on a free CPU runner. Validation loss fell, but uniform weights achieved almost the same reduction. The model has not been tested on later returns. A matched shuffled-label control is proposed before scaling.
+[The first training benchmark](docs/alignment.md) ran on a free CPU runner. Validation loss fell, but uniform weights achieved almost the same reduction. The model has not been tested on later returns. [Three matched shuffles](docs/shuffle.md) each produced a smaller average rank gap than training on real returns. Try denser training data under the same controls before committing to a larger evaluation.
 
 ### First independent check
 
