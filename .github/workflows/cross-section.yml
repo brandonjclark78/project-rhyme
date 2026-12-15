@@ -1,0 +1,44 @@
+name: Cross-stock pilot
+on:
+  pull_request:
+    paths:
+      - notebooks/02_cross_section.ipynb
+      - .github/workflows/cross-section.yml
+permissions:
+  contents: read
+
+jobs:
+  cpu:
+    if: github.event.repository.private == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MPLBACKEND: Agg
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_XET: "1"
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/heads/${{ github.head_ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install CPU runtime
+        run: |
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==4.57.3 matplotlib==3.10.8 numpy==2.2.6 pillow==11.3.0 nbclient ipykernel bokeh-sampledata==2026.3 pandas==2.3.3
+      - name: Run visual retrieval in a fresh notebook kernel
+        run: |
+          python - <<'PY'
+          import nbformat
+          from nbclient import NotebookClient
+          nb = nbformat.read("notebooks/02_cross_section.ipynb", as_version=4)
+          nbformat.validate(nb)
+          NotebookClient(nb, timeout=780, kernel_name="python3").execute()
+          for cell in nb.cells:
+              for item in cell.get("outputs", []):
+                  if item.output_type == "stream" and item.name == "stdout":
+                      print(item.text)
+          PY
