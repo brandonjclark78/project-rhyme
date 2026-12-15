@@ -139,6 +139,16 @@ Removing Visa from final scoring while leaving its charts in the library changed
 
 The new data still cannot test the full paper. Keep this as a documented small-sample result. For a next study, prioritize broader historical membership including delisted names, and set the evaluation dates and benchmarks before inspecting outcomes.
 
+## Neighbor counts · Same 20 stocks and 157 weeks
+
+[Results and replication steps](docs/neighbor-counts.md) · [Weekly CSV](results/neighbors-weekly.csv)
+
+We tested whether including too many historical matches weakens the ranking. Of the six agreed counts, 100 had the largest average top-minus-bottom difference (+0.299 percentage points). It was the only count with a positive mean in every year. It beat simple reversal in 78 of 157 weeks. The average advantage over reversal was only +0.025 points. Both paired resampling ranges, against reversal and against 1,000, include zero. Smaller groups did not consistently do better.
+
+AI replayed the original 1,000-match calculation byte for byte, then checked all 18,840 company estimates using a different selection algorithm. The largest absolute discrepancy was below 2 × 10⁻¹⁶. Seven tests passed. Reusing the stored vectors avoided a new model run. Human effort and time saved are unmeasured. $0 spent. No author contact.
+
+Keep 1,000 for reproduction. Treat 100 as an exploratory candidate until tested on fresh data.
+
 ## How to record future work
 
 For each significant decision or experiment, record the date, question, paper reference, code version, inputs, expected result, actual result and evidence someone else can check. Note who checked it, what AI contributed, any mistakes or corrections, remaining uncertainty and the next decision.
