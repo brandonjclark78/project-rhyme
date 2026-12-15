@@ -10,6 +10,12 @@ AI helped interpret the paper and propose a research plan. Brandon narrowed the 
 
 No experiments have been run for this entry. Planning time was not tracked. No project purchases recorded. The initial amount available is $100, subject to individual approval.
 
+## First data review · December 14, 2026
+
+[Data feasibility and initial reproduction checks](docs/data-feasibility.md) compares the paper with four possible sources. AI checked the paper and provider descriptions. The first free candidate stops in 2017. The other Kaggle listing has an unknown license, a detail missing from the initial suggestions. Neither has been validated against actual files.
+
+Next, audit the free candidate and look for a way to run the original method with licensed data. No substitution approved. No purchases or outreach. Human effort and time savings remain unmeasured.
+
 ## How to record future work
 
 For each significant decision or experiment, record the date, question, paper reference, code version, inputs, expected result, actual result and evidence someone else can check. Note who checked it, what AI contributed, any mistakes or corrections, remaining uncertainty and the next decision.
