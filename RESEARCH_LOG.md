@@ -116,6 +116,29 @@ Four surviving companies, one year and a small library cannot reproduce the pape
 
 AI wrote and checked the pilot. Human effort and savings are unmeasured. $0 spent on the standard public runner. No outreach.
 
+## Twenty-stock expansion · 2014–2016
+
+[Design and reproduction guide](docs/twenty-stocks.md) · [Weekly observations](results/deciles-weekly.csv) · [Hosted evaluation](https://github.com/brandonjclark78/project-rhyme/actions/runs/49472752834)
+
+**We did not find a reliable advantage over a simple reversal rule.** We used 20 different companies, a new period and two companies per group. The visual model's top two beat its bottom two in 83 of 157 weeks. Reversal ranked recent losers first and produced a larger average gap. The two methods were close in 2014, both had negative gaps in 2015, and reversal led in 2016.
+
+| Period | Weeks | Vision gap | Reversal gap | Vision positive | Mean vision rank correlation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2014 | 52 | +0.445 | +0.444 | 31 | +0.077 |
+| 2015 | 53 | −0.355 | −0.146 | 21 | −0.042 |
+| 2016 | 52 | +0.224 | +0.532 | 31 | +0.006 |
+| Combined | 157 | +0.102 | +0.274 | 83 | +0.013 |
+
+Gaps are mean top-minus-bottom differences over five sessions in percentage points. Vision beat reversal in 77 weeks. The paired difference averaged −0.172 points. In a follow-up check using 13-week blocks, the middle 95% of resampled mean gaps ran from −0.346 to +0.574 for vision and −0.720 to +0.424 for its advantage over reversal. Both ranges include zero.
+
+Removing Visa from final scoring while leaving its charts in the library changed the visual gap to −0.005 points. The other 19 omissions produced positive means up to +0.166. The result is sensitive to which firms are scored. A different year, provider, company list, library size and portfolio construction separate this from the four-stock pilot. We cannot attribute the change to any one factor.
+
+**Checks.** The first download exposed duplicate paths. We changed the reader to verify identical contents before accepting a duplicate. All 20 companies then passed the calendar and input checks without substitution. A separate local calculation on the hosted price panel and vectors verified all 3,140 company outcomes and 157 weekly summaries. Partial selection reproduced the full-sort forecasts to within 1.1 × 10⁻¹⁶. We did not independently regenerate the encoder outputs. The weekly file matched the workflow log.
+
+**Resources.** Ten parallel jobs rendered and encoded 19,400 images in 1,261 combined worker seconds (about 21 minutes summed across workers, excluding setup and scoring). AI assisted with code, troubleshooting and verification. Human effort and savings were not measured. $0 spent. No outreach.
+
+The new data still cannot test the full paper. Keep this as a documented small-sample result. For a next study, prioritize broader historical membership including delisted names, and set the evaluation dates and benchmarks before inspecting outcomes.
+
 ## How to record future work
 
 For each significant decision or experiment, record the date, question, paper reference, code version, inputs, expected result, actual result and evidence someone else can check. Note who checked it, what AI contributed, any mistakes or corrections, remaining uncertainty and the next decision.
