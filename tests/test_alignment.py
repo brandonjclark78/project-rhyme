@@ -34,6 +34,17 @@ class DataChecks(unittest.TestCase):
         self.assertLess(dates[times[27]+5], pd.Timestamp("2000-01-01"))
         self.assertEqual(dates[times[28]].year, 2000)
 
+    def test_monthly_preserves_quarters_and_validation(self):
+        dates = pd.bdate_range("1992-10-01", "2000-12-31")
+        monthly = list(split_dates(dates, monthly=True))
+        quarterly = list(split_dates(dates))
+        self.assertEqual(len(monthly), 88)
+        self.assertTrue(set(quarterly).issubset(monthly))
+        self.assertEqual(monthly[84:], quarterly[28:])
+        self.assertEqual(list(dates[monthly[:84]].to_period("M")),
+                         list(pd.period_range("1993-01", "1999-12", freq="M")))
+        self.assertTrue(all(dates[i+5].year == dates[i].year for i in monthly))
+
     def test_exactly_one_pass(self):
         ids = np.arange(1121)
         groups = batches(ids, 42)
