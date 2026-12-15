@@ -61,6 +61,31 @@ Possible follow-up for review: keep the original search untouched and compare it
 
 AI assisted with implementation, workflow execution and arithmetic checks. No human time or savings estimate recorded. $0 spent. No outreach.
 
+## Independent experiment · How much does spacing matter? · December 14, 2026
+
+[Hosted run with selected dates as row indices](https://github.com/brandonjclark78/project-rhyme/actions/runs/49435650513) · [Notebook and rules as run](https://github.com/brandonjclark78/project-rhyme/blob/c16c2e7e1a0b94d1207003951ef057c5ca1c28326071e88678b4cc74a5f8a00e/notebooks/01_visual_search.ipynb)
+
+**Five-session spacing helped in this sample. The simple average still had the smallest error.** This is a follow-up prompted by the earlier results on the same Google stock history. We did not change the reproduction or use fresh test data.
+
+We kept the original nearest match and moved down the similarity ranking, skipping dates too close to any match already selected. Five sessions separates the five daily returns following each match. Twenty sessions separates the visible chart bars. Neither makes the matches independent.
+
+The original and five-session rules found ten matches on all 185 queries. The twenty-session rule filled ten places on 157. The comparison below uses those same 157 weeks for every row, spanning September 9, 2005 to September 26, 2008 with gaps. The 28 excluded weeks had fewer than ten matches under this selection procedure.
+
+| Estimate | Mean absolute error (percentage points) | Right direction | Weeks with smaller error than A |
+| --- | ---: | ---: | ---: |
+| A · Original | 4.36971 | 80/157 | — |
+| B · Five-session gap | 4.10510 | 84/157 | 84 |
+| C · Twenty-session gap | 4.26792 | 82/157 | 77 |
+| Average of all eligible outcomes | 3.84222 | 86/157 | 95 |
+
+B reduced error by 0.26461 percentage points (6.1% relative to A). C reduced it by 0.10179 points (2.3%). In 5,000 resamples using 13-week blocks, the middle 95% of error differences versus A ranged from −0.586 to +0.015 points for B and −0.577 to +0.348 for C. Both include zero. The observed improvements could be specific to this history. As an additional check after the run, B also had lower error across all 185 weeks (4.081 vs 4.286 for A).
+
+A separate calculation checked every selected row against the outcome cutoff and minimum gap, reproduced the errors, direction counts and resampling ranges, and matched all 185 original lists to the prior run. It used the same data and logged selections. It did not independently re-encode the images.
+
+Keep the original rule for reproduction. Consider testing five-session spacing on unseen companies and dates as a separate experiment. The paper ranks stocks against each other, which this test cannot assess.
+
+Brandon approved the follow-up. AI implemented and checked it. The CPU runner rendered and encoded the charts in 69.86 seconds, excluding setup. Human hours and savings unmeasured. $0 spent. No outreach.
+
 ## How to record future work
 
 For each significant decision or experiment, record the date, question, paper reference, code version, inputs, expected result, actual result and evidence someone else can check. Note who checked it, what AI contributed, any mistakes or corrections, remaining uncertainty and the next decision.
