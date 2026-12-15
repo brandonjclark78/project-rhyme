@@ -1,7 +1,7 @@
 name: Fifty-stock holdout
 on:
   pull_request:
-    types: [opened, reopened]
+    types: [opened, reopened, synchronize]
     paths:
       - experiments/holdout.py
       - .github/workflows/holdout.yml
