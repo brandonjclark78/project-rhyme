@@ -1,0 +1,13 @@
+{
+  "device": "cpu",
+  "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+  "seed": 42,
+  "train": 1344,
+  "validation": 198,
+  "steps": 42,
+  "parameters": 22056576,
+  "before": 0.8773475289344788,
+  "after": 0.8585315346717834,
+  "training_seconds": 259.11909448999995,
+  "peak_rss_kib": 5026732
+}

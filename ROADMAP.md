@@ -24,6 +24,10 @@ Start a table with one row per result we want to check. Record the paper section
 
 Compare accessible data against the study's CRSP history, including delistings, corporate actions and the dates each stock was eligible. Compare hosted compute options and estimate storage, runtime and cost from a small trial. Draw the proposed architecture and record why each major tool was chosen. Flag any trade-off that changes the method or costs money before proceeding.
 
+### Phase 2 feasibility
+
+[The first training benchmark](docs/alignment.md) ran on a free CPU runner. Validation loss fell, but uniform weights achieved almost the same reduction. The model has not been tested on later returns. A matched shuffled-label control is proposed before scaling.
+
 ### First independent check
 
 [Timing notebook](notebooks/00_timing_check.ipynb) · [Open in Colab](https://colab.research.google.com/github/brandonjclark78/project-rhyme/blob/main/notebooks/00_timing_check.ipynb) (main branch after merge)
