@@ -40,6 +40,8 @@ The default CPU check uses one historical sample and synthetic vectors. It verif
 2. **Test the effect of training.** Follow the paper's 1993–1999 training, 2000 validation and 2001–2025 evaluation periods wherever possible. Document missing settings and compare the two models using identical inputs and dates.
 3. **Check the broader findings.** Map the supporting studies, including alternative models, statistical controls, trading costs, changes over time and the authors' explanation of what the model learned. Report which findings we could reproduce, which remain open and why.
 
+[Liquidity comparison](docs/liquidity.md) · Two measures from Appendix D gave inconclusive results within the 50-company sample. The seven-factor test and the question of how well we covered less liquid stocks remain open.
+
 For each phase, save the configuration, data source, code version, tests, estimated and actual costs, and a plain-language verdict. A blocked test stays open.
 
 ## Follow the surprises
