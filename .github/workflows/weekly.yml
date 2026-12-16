@@ -1,0 +1,44 @@
+name: Weekly forecast vectors
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths:
+      - experiments/weekly_vectors.py
+      - tests/test_weekly_vectors.py
+      - .github/workflows/weekly.yml
+permissions:
+  contents: read
+jobs:
+  encode:
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [original, real, shuffle-101, shuffle-202, shuffle-303]
+    runs-on: ubuntu-latest
+    if: github.event.repository.private == false && github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 240
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_XET: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install CPU packages
+        run: |
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==4.57.3 numpy==2.2.6 pandas==2.3.3 pillow==11.3.0 exchange-calendars==4.13.4
+      - run: python -m unittest discover -s tests -v
+      - run: python -u -m experiments.weekly_vectors ${{ matrix.model }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-${{ matrix.model }}
+          path: work/weekly-vectors/
+          retention-days: 7
+          if-no-files-found: error
