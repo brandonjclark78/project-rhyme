@@ -1,0 +1,61 @@
+name: Weekly forecast audit
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: [main]
+    paths:
+      - experiments/weekly_score.py
+      - experiments/check_weekly.py
+      - tests/test_weekly_score.py
+      - .github/workflows/weekly-score.yml
+  workflow_dispatch:
+    inputs:
+      vector_run:
+        description: Successful Weekly forecast vectors run ID
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    if: github.event.repository.private == false && (github.event_name == 'workflow_dispatch' || (github.event.pull_request.number == 18 && github.event.pull_request.head.repo.full_name == github.repository))
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_XET: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy==2.2.6 pandas==2.3.3 pillow==11.3.0
+      - run: python -m unittest discover -s tests -p 'test_weekly*.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.vector_run || '49683274987' }}
+          pattern: weekly-*
+          path: work/weekly-study
+      - run: python -u -m experiments.weekly_score
+      - run: python -u -m experiments.check_weekly --inputs work/weekly-study
+      - name: Report audited tables
+        run: |
+          cd results/weekly-study
+          for name in summary periods weeks exclusions examples forecasts-2001 forecasts-2002 forecasts-2003; do
+            echo "BEGIN-$name"
+            cat "$name.csv"
+            echo "END-$name"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-weekly-results
+          path: results/weekly-study/
+          if-no-files-found: error
+          retention-days: 30

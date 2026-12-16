@@ -1,11 +1,6 @@
 name: Weekly forecast vectors
 on:
-  pull_request:
-    types: [opened, reopened, synchronize]
-    paths:
-      - experiments/weekly_vectors.py
-      - tests/test_weekly_vectors.py
-      - .github/workflows/weekly.yml
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -15,7 +10,7 @@ jobs:
       matrix:
         model: [original, real, shuffle-101, shuffle-202, shuffle-303]
     runs-on: ubuntu-latest
-    if: github.event.repository.private == false && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.repository.private == false
     timeout-minutes: 240
     env:
       OMP_NUM_THREADS: "2"
@@ -25,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
