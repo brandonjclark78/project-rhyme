@@ -1,0 +1,40 @@
+name: Check reversal comparison
+on:
+  pull_request:
+    paths:
+      - experiments/beyond_reversal.py
+      - tests/test_beyond_reversal.py
+      - results/weekly-study/*.csv
+      - results/reversal-*.csv
+      - .github/workflows/reversal.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy==2.2.6 pandas==2.3.3
+      - run: python -m unittest discover -s tests -p test_beyond_reversal.py -v
+      - run: python -m experiments.check_weekly
+      - run: python -m experiments.beyond_reversal
+      - name: Compare recalculated tables to committed results
+        run: |
+          python - <<'PY'
+          import subprocess
+          from io import BytesIO
+          import pandas as pd
+          for name in ("weekly", "summary"):
+              path = f"results/reversal-{name}.csv"
+              expected = subprocess.check_output(["git", "show", f"HEAD:{path}"])
+              pd.testing.assert_frame_equal(pd.read_csv(BytesIO(expected)), pd.read_csv(path),
+                                            check_exact=False, rtol=0, atol=1e-10)
+          PY
