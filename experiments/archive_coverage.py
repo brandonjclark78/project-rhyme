@@ -73,7 +73,7 @@ def run():
         part=ranks[-len(group):]
         weekly.append((day,len(allrows),len(group),np.mean([r[5] for r in part]),
                        np.mean([r[6] for r in part])))
-    tables=dict(inventory=pd.DataFrame(inventory,columns=["symbol","path","copies","sha256"]),
+    tables=dict(population=population,inventory=pd.DataFrame(inventory,columns=["symbol","path","copies","sha256"]),
                 selected=pd.DataFrame(ranks,columns=["date","symbol","archive_names","amihud_percentile",
                                                     "dollars_percentile","hard_amihud","hard_dollars"]),
                 weekly=pd.DataFrame(weekly,columns=["date","archive_names","selected","hard_amihud","hard_dollars"]))
