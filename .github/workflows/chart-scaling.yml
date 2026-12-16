@@ -1,0 +1,37 @@
+name: Chart scaling comparison
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths:
+      - experiments/chart_scaling.py
+      - tests/test_chart_scaling.py
+      - .github/workflows/chart-scaling.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    if: github.event.repository.private == false && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy==2.2.6 pandas==2.3.3 pillow==11.3.0 exchange-calendars==4.13.4
+      - run: python -m unittest discover -s tests -p test_chart_scaling.py -v
+      - run: python -m experiments.check_numeric
+      - run: python -u -m experiments.chart_scaling
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chart-scaling
+          path: results/chart-scaling/
+          retention-days: 30
+          if-no-files-found: error
