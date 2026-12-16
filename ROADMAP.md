@@ -26,7 +26,7 @@ Compare accessible data against the study's CRSP history, including delistings, 
 
 ### Phase 2 feasibility
 
-[The first training benchmark](docs/alignment.md) ran on a free CPU runner. Validation loss fell, but uniform weights achieved almost the same reduction. The model has not been tested on later returns. [Three matched shuffles](docs/shuffle.md) each produced a smaller average rank gap than training on real returns. [Monthly training](docs/monthly.md) beat two of three shuffles by the matching measure, with a small lead over their average. The evidence remains inconclusive. [A three-date forecast check](docs/dated-forecasts.md) verified historical cutoffs within the 2000 validation sample. The average lead over shuffled training depended on November. A separate evaluation period remains open.
+[The first training benchmark](docs/alignment.md) ran on a free CPU runner. Validation loss fell, but uniform weights achieved almost the same reduction. The model has not been tested on later returns. [Three matched shuffles](docs/shuffle.md) each produced a smaller average rank gap than training on real returns. [Monthly training](docs/monthly.md) beat two of three shuffles by the matching measure, with a small lead over their average. The evidence remains inconclusive. [A three-date forecast check](docs/dated-forecasts.md) verified historical cutoffs within the 2000 validation sample. The average lead over shuffled training depended on November. The [proposed weekly test and cost estimate](docs/weekly-plan.md) cover 2001–2003. No scores have been collected for that comparison.
 
 ### First independent check
 
