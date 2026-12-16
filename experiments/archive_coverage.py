@@ -39,6 +39,7 @@ def run():
             assert all(hashlib.sha256(z.read(p)).hexdigest()==checksum for p in copies)
             inventory.append((symbol,copies[0],len(copies),checksum))
             import io
+            if not raw.strip(): continue
             table=pd.read_csv(io.BytesIO(raw))
             if table.empty: continue
             table.columns=table.columns.str.lower()

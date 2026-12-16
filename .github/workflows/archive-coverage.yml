@@ -1,7 +1,7 @@
 name: Archive liquidity coverage
 on:
   pull_request:
-    types: [opened, reopened]
+    types: [opened, reopened, synchronize]
     paths:
       - experiments/archive_coverage.py
       - tests/test_archive_coverage.py
