@@ -210,6 +210,7 @@ def train(out=OUT, shuffle_seed=None):
                    peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     print("SUMMARY", json.dumps(results), flush=True)
     (out/"metrics.json").write_text(json.dumps(results, indent=2))
+    return model
 
 
 if __name__ == "__main__":
