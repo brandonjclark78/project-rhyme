@@ -1,13 +1,5 @@
 name: Weekly forecast audit
 on:
-  pull_request:
-    types: [opened, synchronize]
-    branches: [main]
-    paths:
-      - experiments/weekly_score.py
-      - experiments/check_weekly.py
-      - tests/test_weekly_score.py
-      - .github/workflows/weekly-score.yml
   workflow_dispatch:
     inputs:
       vector_run:
@@ -20,7 +12,7 @@ permissions:
 jobs:
   score:
     runs-on: ubuntu-latest
-    if: github.event.repository.private == false && (github.event_name == 'workflow_dispatch' || (github.event.pull_request.number == 18 && github.event.pull_request.head.repo.full_name == github.repository))
+    if: github.event.repository.private == false
     timeout-minutes: 40
     env:
       OMP_NUM_THREADS: "2"
@@ -30,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
@@ -40,19 +32,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.vector_run || '49683274987' }}
+          run-id: ${{ inputs.vector_run }}
           pattern: weekly-*
           path: work/weekly-study
       - run: python -u -m experiments.weekly_score
       - run: python -u -m experiments.check_weekly --inputs work/weekly-study
-      - name: Report audited tables
-        run: |
-          cd results/weekly-study
-          for name in summary periods weeks exclusions examples forecasts-2001 forecasts-2002 forecasts-2003; do
-            echo "BEGIN-$name"
-            cat "$name.csv"
-            echo "END-$name"
-          done
       - uses: actions/upload-artifact@v4
         with:
           name: verified-weekly-results
