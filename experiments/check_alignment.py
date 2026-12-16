@@ -39,7 +39,8 @@ def check(root):
     assert not df.duplicated(["symbol","date"]).any()
     assert df.date.str[:4].equals(df.end.str[:4]) and (df.date < df.end).all()
     assert set(df.date.str[:4].astype(int)) == set(range(1993,2001))
-    assert len(df) == coverage.quarterly_rows.sum() == meta["train"]+meta["validation"]
+    count = "sampled_rows" if "sampled_rows" in coverage else "quarterly_rows"
+    assert len(df) == coverage[count].sum() == meta["train"]+meta["validation"]
     assert len(log) == meta["steps"] and log.batch.sum() == meta["train"]
     assert (log.grad_norm>0).all() and np.isfinite(log.values).all()
     for _, group in df.groupby("date"):

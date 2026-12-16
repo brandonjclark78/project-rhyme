@@ -18,10 +18,11 @@ SEED, BATCH = 42, 32
 RANK_TEMP, IMAGE_TEMP, PEAK_LR = 0.10, 0.07, 1e-5
 
 
-def split_dates(days):
-    # First open session on or after the 15th in each quarter's middle month.
+def split_dates(days, monthly=False):
+    # First open session on or after the 15th in each selected month.
     for year in range(1993, 2001):
-        for month in (2, 5, 8, 11):
+        months = range(1, 13) if monthly and year < 2000 else (2, 5, 8, 11)
+        for month in months:
             t = int(days.searchsorted(pd.Timestamp(year, month, 15)))
             assert t >= 38 and days[t].month == month and days[t+5].year == year
             yield t
@@ -33,18 +34,20 @@ def ranks(returns):
     return ((pd.Series(returns).rank(method="average") - 1) / (len(returns)-1)).to_numpy()
 
 
-def prepare():
+def prepare(monthly=False):
     import exchange_calendars as xc
     OUT.mkdir(parents=True, exist_ok=True)
     archive = OUT.parent / "stocks.zip"
     download(archive)
     days = xc.get_calendar("XNYS", start="1992-09-01", end="2001-01-31").sessions_in_range(
         "1992-10-01", "2000-12-31").tz_localize(None)
-    samples = list(split_dates(days))
+    samples = list(split_dates(days, monthly))
     # If the target is unusable, choose the closest eligible date in its
     # quarter by coverage alone. Prefer the earlier date for equal distances.
+    # Monthly training must stay inside its target month.
+    period = {t: "M" if monthly and days[t].year < 2000 else "Q" for t in samples}
     options = {t: sorted((i for i in range(max(38, t-40), min(t+41, len(days)-5))
-                         if days[i].to_period("Q")==days[t].to_period("Q")
+                         if days[i].to_period(period[t])==days[t].to_period(period[t])
                          and days[i+5].year==days[t].year),
                         key=lambda i: (abs(i-t), i)) for t in samples}
     tables, masks = {}, {}
@@ -76,6 +79,9 @@ def prepare():
     selected = []
     for t in samples:
         i = next((i for i in options[t] if counts[i] >= 10), None)
+        if i is None and monthly and days[t].to_period("M") == pd.Period("1999-12", freq="M"):
+            print("SKIP 1999-12, maximum eligible", int(counts[options[t]].max()), flush=True)
+            continue
         if i is None:
             raise ValueError(f"No viable date near {days[t]}: maximum {counts[options[t]].max()}")
         print("COVER", days[t].date(), int(counts[t]), "used", days[i].date(), int(counts[i]), flush=True)
@@ -89,7 +95,7 @@ def prepare():
                 records[t].append((name, f.close.iloc[t+5]/f.close.iloc[t]-1, rows))
         coverage.append((name, int(valid[selected].sum()), int(valid[days.year>=1993].sum()),
                          hashlib.sha256(f.to_numpy().tobytes()).hexdigest()))
-    pd.DataFrame(coverage, columns=["symbol","quarterly_rows","daily_rows","sha256"]).to_csv(
+    pd.DataFrame(coverage, columns=["symbol","sampled_rows" if monthly else "quarterly_rows","daily_rows","sha256"]).to_csv(
         OUT/"coverage.csv", index=False)
     images, metadata = [], []
     for t, items in records.items():
@@ -102,7 +108,7 @@ def prepare():
     df = pd.DataFrame(metadata, columns=["symbol","date","end","return5","rank"])
     df.to_csv(OUT/"sample.csv", index=False)
     np.save(OUT/"charts.npy", np.stack(images))
-    print("COVERAGE", len(df), "quarterly rows,", sum(x[2] for x in coverage), "daily eligible", flush=True)
+    print("COVERAGE", len(df), "sampled rows,", sum(x[2] for x in coverage), "daily eligible", flush=True)
     print(df.groupby("date").size().to_string(), flush=True)
 
 

@@ -1,4 +1,6 @@
 """Compare true training outcomes with three fixed within-date permutations."""
+import argparse
+import hashlib
 import json
 
 import numpy as np
@@ -52,8 +54,27 @@ def compare(root):
         print(result.round(8).to_string(), flush=True)
 
 
+def audit_months(df):
+    # Fingerprint of PR 14's sample.csv after parsing and rounding float fields.
+    dates = pd.to_datetime(df.date)
+    months = dates[dates.dt.year < 2000].drop_duplicates().dt.to_period("M")
+    # The archive had at most one eligible stock on any December 1999 date.
+    expected = list(pd.period_range("1993-01", "1999-11", freq="M"))
+    if list(months) not in (expected, expected + [pd.Period("1999-12", freq="M")]):
+        raise ValueError("Only December 1999 may be missing from monthly training")
+    prior = df[dates.dt.month.isin([2, 5, 8, 11]) | (dates.dt.year == 2000)]
+    digest = hashlib.sha256(prior.to_csv(index=False, float_format="%.10f").encode())
+    if digest.hexdigest() != "5243e76d684a7dd563a7e5c477a48a13eda5cb2d543950fcd39960cbc028c389":
+        raise ValueError("Quarterly sample or validation changed since PR 14")
+
+
 if __name__ == "__main__":
-    prepare()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--monthly", action="store_true", help="Expand training dates only")
+    args = parser.parse_args()
+    prepare(monthly=args.monthly)
+    if args.monthly:
+        audit_months(pd.read_csv(OUT/"sample.csv"))
     train()
     for seed in SEEDS:
         print("Shuffle", seed, flush=True)
