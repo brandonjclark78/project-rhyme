@@ -30,3 +30,4 @@ I want to see whether a computer with that kind of visual memory can pick up use
 - [Roadmap](ROADMAP.md) — How I'll reproduce the study in three phases.
 - [Research journal](RESEARCH_LOG.md) — What I learn, what AI gets wrong and what the work costs.
 - [50-company experiment](docs/holdout.md) — How well did visual search work on different companies and dates?
+- [Does scaling change what the computer finds?](docs/chart-scaling.md) — We tested what happens when the numbers are scaled like the charts.
