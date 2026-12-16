@@ -159,6 +159,33 @@ Two input checks stopped before encoding. After separating zero volume from miss
 
 AI assisted with input checks, implementation and a second search from saved vectors. The first verification exposed differences between CPU math kernels. The same stored vectors produced 301 changed estimates but the same overall ordering. All 11 tests passed. The 10 parallel jobs encoded 47,393 charts in 3,335 summed worker seconds, excluding setup and scoring. No paid services or author contact. Human time and savings remain unmeasured.
 
+## What changed when we scaled the numbers like a chart? · December 15, 2026
+
+Imagine two stocks that both climbed 10% last month. One went from $10 to $11. The other went from $100 to $110. On charts that fill the same space, those climbs can look identical. Would a computer searching the numbers see the same resemblance?
+
+That question came up while [checking Appendix B.6](docs/numeric-vs-vision.md) of *When Price Charts Rhyme*. The authors already compared pictures with numbers. Our follow-up asked how much the search changes **before we draw a single pixel**.
+
+We kept the same 50 companies, 143 weeks and 1,000 historical matches per forecast. We changed the way the search measured price and volume. For prices, we used the range visible on each chart, including its moving average. For volume, we divided each day’s trading volume by the busiest day in that window. We tested each change separately and together.
+
+| What changed from the historical baseline | Annualized Sharpe ratio before costs |
+| --- | ---: |
+| Neither | 1.15 |
+| Prices and volume | 0.53 |
+| Prices only | 0.21 |
+| Volume only | 1.27 |
+
+**Why keep this experiment?** Scaling both fields brought the numerical score close to the original vision model’s 0.51. Similar scores can hide different behavior. In 2003, the chart-scaled numbers scored −0.10 while the vision model scored 1.13. We would have to compare the actual charts each method picked to know how often they agreed.
+
+**Why keep the original benchmark?** The volume-only change looked promising overall, but it fell behind in 2001 and its biggest lead came in 2003. Its estimated advantage was 0.13 Sharpe units, with a 95% interval from −1.06 to +1.54. All three scaling comparisons included zero. We kept the original benchmark and set this question aside.
+
+**What would bring us back?** Choose a period we haven’t scored, lock the volume-only rule before looking at outcomes and repeat the paired comparison against historical scaling. Report every year, including any that go against the idea. That would test whether the apparent benefit travels beyond this sample. We haven’t run that test.
+
+**A separate open question.** Did our choice of 50 surviving companies leave out stocks that are harder to trade, where the authors reported stronger results? The [weekly study](docs/weekly-results.md) establishes the limits of our sample. It cannot tell us whether the companies we left out explain the difference. First compare the paper’s measures of trading difficulty with what our data can actually measure.
+
+[Plan and results](docs/chart-scaling.md) · [All estimates and intervals](results/chart-scaling/summary.csv) · [Experiment code](experiments/chart_scaling.py) · [Independent check](experiments/check_scaling.py) · [Hosted run](https://github.com/brandonjclark78/project-rhyme/actions/runs/49718244931)
+
+Brandon approved the independent follow-up. AI helped implement and check it. A test with identical forecasts caught a table comparison bug before scoring. After the fix, identical forecasts produced zero differences. The public CPU run reproduced all 7,503 baseline forecasts. A separate calculation checked 858 weekly portfolio spreads and rank correlations. No retraining was needed. Estimated and actual additional cost were $0. Human effort and time saved were not measured.
+
 ## How to record future work
 
 For each significant decision or experiment, record the date, question, paper reference, code version, inputs, expected result, actual result and evidence someone else can check. Note who checked it, what AI contributed, any mistakes or corrections, remaining uncertainty and the next decision.
