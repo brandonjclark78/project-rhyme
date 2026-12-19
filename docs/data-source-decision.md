@@ -25,6 +25,12 @@ The [personal license](https://sharadar.com/terms) distinguishes own research fr
 
 **Norgate.** The [package comparison](https://norgatedata.com/stockmarketpackages.php) puts Platinum's 1990 history and delisted coverage above budget. The [trial FAQ](https://norgatedata.com/data-package-faq.php) limits evaluation history to two years. Keep it as an alternative if the budget changes. Its [access model](https://norgatedata.com/) uses a Windows database, which also changes our workflow.
 
+## Access check attempted December 18, 2026
+
+The live terminal at https://www.quantconnect.com/terminal returned HTTP 403 with the message "Forbidden. Calls to this URL are not allowed." from the execution environment. The browser could not reach the application. This does not establish an account entitlement failure or a denial by QuantConnect itself. No sign-in, data query, model batch or new backtest was executed. The plugin directory had no QuantConnect connector available.
+
+PR 25's merged report, code, inventory and all saved result files matched its reviewed commit. PR 26's roadmap link to this decision was restored after conflict resolution. The live access test remains the next technical dependency. No purchases or additional spending.
+
 ## Small test before another forecast run
 
 1. Confirm access without a purchase. Record the platform, entitlement and version. Report only permitted outputs.
