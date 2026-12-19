@@ -1,5 +1,7 @@
 # Project Rhyme
 
+[Current status and evidence](STATUS.md) · Latest results, limitations, costs and remaining work.
+
 ## Why Project Rhyme?
 
 One of the things I've enjoyed most throughout my career is exploring new technologies and figuring out whether they're worth pursuing.

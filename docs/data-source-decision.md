@@ -31,6 +31,12 @@ The live terminal at https://www.quantconnect.com/terminal returned HTTP 403 wit
 
 PR 25's merged report, code, inventory and all saved result files matched its reviewed commit. PR 26's roadmap link to this decision was restored after conflict resolution. The live access test remains the next technical dependency. No purchases or additional spending.
 
+## Account access requirement observed
+
+After creating an account and opening a notebook, Brandon received REF #IdVrfy01. QuantConnect required a billing card or verified identity before a free research notebook could run. Email verification alone was insufficient. The free research path is conditional on that additional step. A paid subscription has not been approved or purchased.
+
+See [current project status](../STATUS.md) for the evidence map and remaining work. Grant outreach is on hold at Brandon's request.
+
 ## Small test before another forecast run
 
 1. Confirm access without a purchase. Record the platform, entitlement and version. Report only permitted outputs.

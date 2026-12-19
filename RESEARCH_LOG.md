@@ -194,6 +194,14 @@ The [archive audit](docs/archive-coverage.md) found that the selected 50 compani
 
 The earlier review already identified these routes. This update resolves their implications for the now-built pipeline and records contradictory free-research descriptions on QuantConnect's pages. No replacement data was tested, no provider contacted and no subscription purchased. Additional and cumulative spending remain $0. Human effort and savings were not measured.
 
+## Consolidated findings and confirmed access gate · December 19, 2026
+
+[Current status and evidence](STATUS.md) brings the completed experiments together. The largest matched comparison spans 143 weeks and 50 selected surviving companies. We did not establish a visual advantage over numerical retrieval or a benefit from real-return training. The data coverage audit limits how broadly we can interpret those findings.
+
+PRs 25, 26 and 27 are merged. Brandon opened a QuantConnect account, project and notebook, but free notebook execution returned REF #IdVrfy01 requiring a billing card or verified identity. No successful kernel execution, data request or encoder batch is recorded. This is distinct from the agent environment's terminal-access restriction.
+
+We updated the access documentation using the observed error rather than treating published free-tier descriptions as demonstrated access. Grant and author outreach remain on hold. No purchases or new forecast runs. Cumulative recorded spending remains $0. This status report adds no new scientific evidence.
+
 ## How to record future work
 
 For each significant decision or experiment, record the date, question, paper reference, code version, inputs, expected result, actual result and evidence someone else can check. Note who checked it, what AI contributed, any mistakes or corrections, remaining uncertainty and the next decision.
