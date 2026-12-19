@@ -1,5 +1,7 @@
 # Can we test the idea with free data?
 
+**December 18 update.** See the [current data-source decision](data-source-decision.md). The archive coverage audit exposed a narrow historical pool. Provider access and publication constraints still need validation. Earlier prices and descriptions below are retained as the original review.
+
 **First assessment · December 14, 2026 · No dataset selected**
 
 We can test the software with artificial examples and explore chart matching with public price histories. I haven't verified a free source that reproduces the authors' full set of stocks and dates. The missing companies matter as much as the missing years. If a dataset leaves out companies that failed, a search for stocks that bounced back after a drop could look unusually good.

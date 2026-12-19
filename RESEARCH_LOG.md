@@ -186,6 +186,14 @@ We kept the same 50 companies, 143 weeks and 1,000 historical matches per foreca
 
 Brandon approved the independent follow-up. AI helped implement and check it. A test with identical forecasts caught a table comparison bug before scoring. After the fix, identical forecasts produced zero differences. The public CPU run reproduced all 7,503 baseline forecasts. A separate calculation checked 858 weekly portfolio spreads and rank correlations. No retraining was needed. Estimated and actual additional cost were $0. Human effort and time saved were not measured.
 
+## Broader data access review · December 18, 2026
+
+The [archive audit](docs/archive-coverage.md) found that the selected 50 companies rarely entered the least liquid fifth of the available history. The archive itself supplied only 321–357 usable names per date. We reviewed alternatives before running more experiments.
+
+[Data-source decision and access test](docs/data-source-decision.md) compares QuantConnect, Sharadar, Norgate and licensed CRSP access. QuantConnect is the first free hosted candidate, with data-export restrictions and account access still to verify. Sharadar's $39 full-history month fits the budget but does not establish permission for this career showcase or indefinite data retention. Neither begins early enough for the paper's original training period. Norgate's relevant package exceeds budget.
+
+The earlier review already identified these routes. This update resolves their implications for the now-built pipeline and records contradictory free-research descriptions on QuantConnect's pages. No replacement data was tested, no provider contacted and no subscription purchased. Additional and cumulative spending remain $0. Human effort and savings were not measured.
+
 ## How to record future work
 
 For each significant decision or experiment, record the date, question, paper reference, code version, inputs, expected result, actual result and evidence someone else can check. Note who checked it, what AI contributed, any mistakes or corrections, remaining uncertainty and the next decision.
