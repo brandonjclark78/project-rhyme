@@ -1,8 +1,14 @@
 # QuantConnect access test
 
-[Open the empty notebook](../notebooks/quantconnect_access.ipynb). Status is **prepared and not executed on QuantConnect**. We checked the code's syntax locally. The environment cannot currently reach the QuantConnect terminal.
+[Open the empty notebook](../notebooks/quantconnect_access.ipynb). Status is **prepared; successful execution on QuantConnect remains unverified**. We checked the code's syntax locally. The environment cannot currently reach the QuantConnect terminal.
 
 The notebook makes three small checks. It requests historical universe collections around January 5, 2001, August 16, 2002 and December 26, 2003. It requests one stock's daily OHLCV history with fill-forward disabled and raw normalization explicit. Finally, it loads our pinned DINOv2-S checkpoint and times a two-image synthetic batch.
+
+## Confirmed access gate
+
+In Brandon's session, attempting to start a notebook returned REF #IdVrfy01. The platform stated that a free-plan notebook requires a billing card on the organization or a verified identity. The account's email was verified, but that alone did not enable execution. Kernel selection also prompted for a QuantConnect research server.
+
+This is observed account behavior, not a completed runtime test. No card, identity-verification completion or paid-plan selection is recorded in the project. Do not infer authorization to purchase from opening this notebook.
 
 ## Run location and access
 

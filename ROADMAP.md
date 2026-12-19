@@ -1,5 +1,7 @@
 # Research plan and estimates
 
+See [current status and evidence](STATUS.md) for the interim results and remaining deliverables. The original time estimates below are retained. Actual human effort has not been measured.
+
 The study has three reproduction phases. The feasibility review comes first. Independent experiments and publication follow the reproduction. Author outreach is on hold. First use the paper, public documentation and independent tests. Record unresolved questions and their effect. Brandon decides whether any remaining gap warrants contact.
 
 ## Effort and timing
