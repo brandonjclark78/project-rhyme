@@ -58,4 +58,4 @@ Publish a reusable repository, a one-click Colab demonstration and a GitHub Page
 
 Draft a separate article for LinkedIn and the authors. Brandon and the AI assistant will review the evidence, wording, figures and conclusions together in detail. Keep drafts private until Brandon approves publication. Sending anything to the authors requires separate approval.
 
-[Broader data decision](docs/data-source-decision.md) · Check hosted access and historical universe coverage before another training or forecast run. The current review identifies free and paid routes without treating either as validated data.
+[Archive coverage audit](docs/archive-coverage.md) · Our sample rarely entered the least liquid fifth of the available archive on the same dates. The archive itself had usable data for only 321–357 names per date. Broader historical universe coverage remains unresolved.
